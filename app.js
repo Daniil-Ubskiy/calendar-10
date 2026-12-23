@@ -1,7 +1,7 @@
-import { Quest, SKIP_AFTER } from './engine.js?v=1c16d825fc';
-import { Vault, readLink } from './vault.js?v=1c16d825fc';
-import { svg, wave, playIco, relief } from './art.js?v=1c16d825fc';
-import { flower, cv, shot, calm, rain, settle } from './flower.js?v=1c16d825fc';
+import { Quest, SKIP_AFTER } from './engine.js?v=b7c2b2f4e7';
+import { Vault, readLink } from './vault.js?v=b7c2b2f4e7';
+import { svg, wave, playIco, relief } from './art.js?v=b7c2b2f4e7';
+import { flower, cv, shot, calm, rain, settle } from './flower.js?v=b7c2b2f4e7';
 
 const $ = (i) => document.getElementById(i);
 const STORE = 'quest-v1';
@@ -30,6 +30,7 @@ function save() {
 /* ───────── Медиа: расшифровка, загрузка, повтор ───────── */
 let pending = [];
 const slot = (asset, kind, alt = '') => `<div class="m" data-m="${pending.push([asset, kind, alt]) - 1}"></div>`;
+const reel = (photos, alt) => `<div class="reel" role="group" aria-label="Фотографии, можно листать">${photos.map((p, i) => slot(p.image, 'image', `${alt}, фото ${i + 1}`)).join('')}</div><div class="dots" aria-hidden="true">${photos.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>`;
 const rowsOf = (items, cls = '') => `<div class="paper rows ${cls}">${items.join('')}</div>`;
 const playRow = (asset, label, i = 0) => `<button data-play="${pending.push([asset, 'audio']) - 1}" disabled>${playIco}<span>${esc(label)}</span>${wave(i * 2)}</button>`;
 
@@ -52,6 +53,7 @@ function mount(root) {
     };
     go();
   });
+  root.querySelectorAll('.reel').forEach(autoplay);
   root.querySelectorAll('[data-play]').forEach((b) => {
     const [asset] = pending[b.dataset.play];
     const go = () => vault.url(asset).then((src) => {
@@ -71,6 +73,29 @@ function mount(root) {
     } catch { /* сертификат и код всё равно видны на странице */ }
   });
 }
+// Фото листаются пальцем и сами каждые 4 секунды. Счёт начинается заново после касания.
+const TURN = 4000, TICK = 200;
+function autoplay(box) {
+  const all = [...box.children], dots = [...box.nextElementSibling.children];
+  let shown = 0, held = false, now = 0;
+  const left = (e) => e.offsetLeft - (box.clientWidth - e.offsetWidth) / 2;
+  const reset = () => { shown = 0; };
+  box.addEventListener('scroll', () => {
+    now = all.reduce((best, e, i) => (Math.abs(left(e) - box.scrollLeft) < Math.abs(left(all[best]) - box.scrollLeft) ? i : best), 0);
+    dots.forEach((d, i) => d.classList.toggle('on', i === now));
+  }, { passive: true });
+  box.addEventListener('touchstart', () => { held = true; }, { passive: true });
+  for (const n of ['touchend', 'touchcancel']) box.addEventListener(n, () => { held = false; reset(); }, { passive: true });
+  box.addEventListener('wheel', reset, { passive: true });
+  const timer = setInterval(() => {
+    if (!box.isConnected) return clearInterval(timer);
+    // Пока фото не видно или оно ещё грузится, время не идёт.
+    if (held || busy || document.hidden || box.closest('[inert]') || box.querySelector('.wait')) return reset();
+    shown += TICK;
+    if (shown < TURN) return;
+    reset(); box.scrollTo({ left: left(all[(now + 1) % all.length]), behavior: calm.matches ? 'auto' : 'smooth' });
+  }, TICK);
+}
 const players = () => [...document.querySelectorAll('[data-play]')].map((b) => b.player).filter(Boolean);
 const hush = () => { players().forEach((a) => a.pause()); document.querySelectorAll('video').forEach((v) => v.pause()); };
 
@@ -86,7 +111,7 @@ const gifts = {
   offline: (g) => `<div class="paper code">${esc(g.codeword)}</div>`,
   playlist: (g) => rowsOf(g.items.map((t) => (t.audio ? playRow(t.audio, t.title) : web(t.url) ? `<a href="${web(t.url)}" target="_blank" rel="noopener noreferrer">${playIco}<span>${esc(t.title)}</span></a>` : `<div>${svg('vinyl')}<span>${esc(t.title)}</span></div>`))),
   coupons: (g) => rowsOf(g.items.map((c) => `<div>${svg('coupons')}<span>${esc(c)}</span></div>`)),
-  photo: (g) => `<div class="shot">${slot(g.image, 'image', g.caption)}${esc(g.caption)}</div>`,
+  photo: (g) => `<div class="shot">${g.photos ? reel(g.photos, g.caption) : slot(g.image, 'image', g.caption)}${esc(g.caption)}</div>`,
   video: (g) => `<div class="film">${slot(g.video, 'video')}</div>`,
 };
 const plain = new Set(['letter', 'photo']); // текст этих подарков уже внутри карточки
@@ -161,6 +186,7 @@ function drawRiddle(i) {
   }
   $('riddle').innerHTML = back(i + 1) + (r.sign ? `<div class="sign">${esc(r.sign)}</div>` : '')
     + (r.image ? `<div class="pic${r.whole ? ' tall' : ''}">${slot(r.image, 'image', 'Картинка к загадке')}</div>` : '')
+    + (r.photos ? reel(r.photos, 'Картинка к загадке') : '')
     + (r.audio ? rowsOf([playRow(r.audio, 'Послушай')], 'one') : '')
     + `<h2 tabindex="-1"${r.text.length > 70 ? ' class="long"' : ''}>${esc(r.text)}</h2>${input}<div id="tip" role="status"></div><canvas class="bloom" aria-hidden="true"></canvas>`;
   const bl = $('riddle').querySelector('.bloom');

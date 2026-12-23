@@ -172,6 +172,18 @@ a.go{text-align:center;text-decoration:none}
 .letter p+p{margin-top:.8em}
 .pick button{padding:10px 18px}
 
+.reel{position:relative;display:flex;flex:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.reel .m{flex:none;aspect-ratio:3/4;min-height:0;margin:0;scroll-snap-align:center;background:var(--peach);overflow:hidden}
+.reel .m img{height:100%;object-fit:cover}
+#riddle .reel{gap:12px;margin:14px -24px 0;padding:0 calc(50% - 99px)}
+#riddle .reel .m{width:198px;border-radius:24px}
+.shot .reel{border-radius:4px}
+.dots{display:flex;justify-content:center;gap:8px;flex:none;margin:12px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:#e6bcb6;transition:background .4s,transform .4s var(--ease)}
+.dots i.on{background:var(--accent);transform:scale(1.25)}
+.dots+h2{margin-top:8px!important}
+
 /* ───────── Финал: цветок раскрывается целиком ───────── */
 #glow{position:absolute;left:50%;top:29%;width:150%;aspect-ratio:1;margin-left:-75%;translate:0 -50%;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,#fffdf8 0%,#fff3e2cc 34%,#ffd9c955 64%,#ffd9c900 100%);opacity:0;transform:scale(.3);transition:opacity 1.2s,transform 1.2s var(--ease)}
