@@ -1,7 +1,7 @@
-import { Quest, SKIP_AFTER } from './engine.js?v=44d78e6180';
-import { Vault, readLink } from './vault.js?v=44d78e6180';
-import { svg, wave, playIco, relief } from './art.js?v=44d78e6180';
-import { flower, cv, shot, calm, rain, settle } from './flower.js?v=44d78e6180';
+import { Quest, SKIP_AFTER } from './engine.js?v=cf555ab535';
+import { Vault, readLink } from './vault.js?v=cf555ab535';
+import { svg, wave, playIco, relief } from './art.js?v=cf555ab535';
+import { flower, cv, shot, calm, rain, settle } from './flower.js?v=cf555ab535';
 
 const $ = (i) => document.getElementById(i);
 const STORE = 'quest-v1';
@@ -78,7 +78,7 @@ const hush = () => { players().forEach((a) => a.pause()); document.querySelector
 const gifts = {
   letter: (g) => `<div class="paper letter">${lines(g.text)}</div>`,
   certificate: (g) => `<div class="paper cert${(g.code ?? '').length > 14 ? ' long' : ''}"><div><small>Сертификат</small><strong>${esc(g.name)}</strong><small>${esc(g.sum)}</small></div><div>${
-    g.code ? `<code>${esc(g.code)}</code><button class="copy" data-copy="${esc(g.code)}">Скопировать</button>` : '<small>С любовью, для тебя</small>'}</div></div>`
+    g.code ? `<span><code>${esc(g.code)}</code>${g.pin ? `<small>Пин-код ${esc(g.pin)}</small>` : ''}</span><button class="copy" data-copy="${esc(g.code)}">Скопировать</button>` : '<small>С любовью, для тебя</small>'}</div></div>`
     + (web(g.url) ? `<a class="go open" href="${web(g.url)}" target="_blank" rel="noopener noreferrer">Открыть подарок</a>` : '')
     + (g.image ? `<div class="paper scan">${slot(g.image, 'image', g.name)}</div>` : '')
     + (g.pdf ? `<button class="quiet act" data-pdf="${pending.push([g.pdf, 'pdf']) - 1}" hidden>Сохранить PDF</button>` : ''),
