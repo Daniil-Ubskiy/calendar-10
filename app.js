@@ -1,7 +1,7 @@
-import { Quest, SKIP_AFTER } from './engine.js?v=650bbe1872';
-import { Vault, readLink } from './vault.js?v=650bbe1872';
-import { svg, wave, playIco, relief } from './art.js?v=650bbe1872';
-import { flower, cv, shot, calm, rain, settle } from './flower.js?v=650bbe1872';
+import { Quest, SKIP_AFTER } from './engine.js?v=c3e7ddf989';
+import { Vault, readLink } from './vault.js?v=c3e7ddf989';
+import { svg, wave, playIco, relief } from './art.js?v=c3e7ddf989';
+import { flower, cv, shot, calm, rain, settle } from './flower.js?v=c3e7ddf989';
 
 const $ = (i) => document.getElementById(i);
 const STORE = 'quest-v1';
@@ -12,6 +12,7 @@ const LOOK = {
   apple: ['w4', '#ffecc9', 'apple'], coupons: ['', '#fbd2cc', 'coupons'], photo: ['w6', '#ffdfcf', 'photo'], video: ['w6', '#f7bfbb', 'film'],
 };
 let vault, data, quest, link, wins = [];
+let ending = false; // показан финальный экран с цветком
 let done = 0, cur = 0, busy = false, word = []; // done: сколько окошек уже показано открытыми
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -83,7 +84,7 @@ const gifts = {
     + (g.pdf ? `<button class="quiet act" data-pdf="${pending.push([g.pdf, 'pdf']) - 1}" hidden>Сохранить PDF</button>` : ''),
   voices: (g) => rowsOf(g.items.map((v, i) => playRow(v.audio, v.from, i))),
   offline: (g) => `<div class="paper code">${esc(g.codeword)}</div>`,
-  playlist: (g) => rowsOf(g.items.map((t) => (web(t.url) ? `<a href="${web(t.url)}" target="_blank" rel="noopener noreferrer">${playIco}<span>${esc(t.title)}</span></a>` : `<div>${svg('vinyl')}<span>${esc(t.title)}</span></div>`))),
+  playlist: (g) => rowsOf(g.items.map((t) => (t.audio ? playRow(t.audio, t.title) : web(t.url) ? `<a href="${web(t.url)}" target="_blank" rel="noopener noreferrer">${playIco}<span>${esc(t.title)}</span></a>` : `<div>${svg('vinyl')}<span>${esc(t.title)}</span></div>`))),
   coupons: (g) => rowsOf(g.items.map((c) => `<div>${svg('coupons')}<span>${esc(c)}</span></div>`)),
   photo: (g) => `<div class="shot">${slot(g.image, 'image', g.caption)}${esc(g.caption)}</div>`,
   video: (g) => `<div class="film">${slot(g.video, 'video')}</div>`,
@@ -121,6 +122,7 @@ function paint() {
 }
 function place() { // цветок: крупно на входе, выше и меньше в календаре
   const app = $('app').clientHeight, f = cv.offsetHeight, intro = !$('intro').classList.contains('off');
+  if (ending) { cv.style.transform = `translateY(${app * 0.29 - f / 2}px) scale(${Math.min(1.04, app / 660)})`; return; }
   const y = intro ? app * 0.31 - f / 2 : Math.min(app * 0.19, 158) - f / 2 - $('cal').scrollTop * 0.75;
   cv.style.transform = `translateY(${y}px) scale(${intro ? 1.5 : 0.93})`;
 }
@@ -190,6 +192,7 @@ async function openCell(i) {
 }
 async function closeBox() {
   if (busy) return;
+  if (cur === data.cells.length - 1 && quest.finished) return finale();
   busy = true; hush(); flower.sleep = false; document.activeElement?.blur();
   const b = $('box'), fresh = quest.opened > done, door = wins[cur].querySelector('.door'), total = data.cells.length;
   if (fresh) { cv.style.transitionDuration = ''; done = quest.opened; door.style.transition = 'none'; paint(); void wins[cur].offsetWidth; }
@@ -200,7 +203,37 @@ async function closeBox() {
   }
   await wait(900);
   b.hidden = true; $('room').innerHTML = $('riddle').innerHTML = ''; door.style.transition = ''; $('cal').inert = false; busy = false;
-  if (fresh && done === total) rain(46);
+}
+// Цветок ненадолго закрывается в бутон и медленно раскрывается целиком.
+async function finale() {
+  busy = true; hush(); document.activeElement?.blur();
+  const b = $('box'), f = $('finale'), { answer } = data.cells.at(-1).riddle;
+  done = quest.opened; paint(); ending = true;
+  $('wish').setAttribute('aria-label', answer);
+  let k = 0;
+  $('wish').innerHTML = answer.split(' ').map((w, wi) => [...w].map((l, li) => `<i class="${wi && !li ? 'gap' : ''}" style="--k:${k++}">${esc(l)}</i>`).join('')).join('');
+  $('bye').textContent = data.finale.title; $('thanks').textContent = data.finale.text;
+  cv.style.transitionDuration = '0s'; place();
+  $('cal').classList.add('off'); $('cal').inert = true;
+  f.className = 'screen'; f.hidden = false;
+  flower.rate = 6; flower.goal = 0.12; flower.sleep = false;
+  b.classList.add('away');
+  await wait(1000);
+  b.hidden = true; b.classList.remove('away', 'full'); $('room').innerHTML = $('riddle').innerHTML = '';
+  flower.rate = 0.42; flower.goal = 1; flower.drag = 0.045; $('app').classList.add('bloomed');
+  await wait(1500); rain(26);
+  await wait(1700); f.classList.add('on'); rain(24);
+  await wait(3000);
+  f.inert = false; $('bye').focus({ preventScroll: true }); busy = false;
+  await wait(2500); if (ending) rain(16);
+}
+async function toGifts() {
+  if (busy) return;
+  busy = true; const f = $('finale'); f.classList.add('out'); f.inert = true; settle();
+  $('app').classList.remove('bloomed'); ending = false; flower.rate = 1.5;
+  $('cal').scrollTop = 0; cv.style.transitionDuration = ''; place();
+  $('cal').classList.remove('off'); $('cal').inert = false;
+  await wait(700); f.hidden = true; busy = false;
 }
 async function win() {
   save(); preload(); drawMemory();
@@ -239,6 +272,7 @@ $('app').addEventListener('click', (e) => {
   const d = t.dataset;
   if (d.i) openCell(+d.i);
   else if ('close' in d) closeBox();
+  else if ('gifts' in d) toGifts();
   else if (d.pick) check(data.cells[cur].riddle.options[d.pick]);
   else if ('skip' in d) { if (!busy && quest.skip(cur)) win(); }
   else if (d.let) { if (busy) return; let k = 0; while (word[k] != null) k++; word[k] = +d.let; letters(); }

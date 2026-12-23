@@ -16,7 +16,7 @@ function fall(t){const D=Math.min(devicePixelRatio||1,2),W=pc.clientWidth,H=pc.c
     px.beginPath();px.moveTo(0,p.s);px.bezierCurveTo(-p.s*1.100,p.s*.2,-p.s*.8,-p.s,-p.s*.1,-p.s*.78);px.bezierCurveTo(p.s*.8,-p.s*1.100,p.s*1.100,p.s*.2,0,p.s);px.fill();px.restore()}
   if(drops.length)requestAnimationFrame(fall);else raining=false}
 
-export const flower={goal:.2,now:0,sleep:false,spin:0,drag:0};
+export const flower={goal:.2,now:0,rate:1.5,sleep:false,spin:0,drag:0};
 const VS=`attribute vec2 a;attribute vec4 p;uniform float B,T,S;uniform vec2 R;varying vec3 N,P;varying vec3 q;
 const float PI=3.14159265;
 vec3 petal(vec2 c){float u=c.x,v=c.y,t=p.y,sd=p.w;
@@ -84,7 +84,7 @@ function setup(){const mine=++live;
   gl.enable(gl.DEPTH_TEST);let pt=0;
   const draw=t=>{if(mine!==live)return;requestAnimationFrame(draw);if(flower.sleep||document.hidden){pt=t;return}
     const dt=Math.min((t-pt)/1000,.05);pt=t;
-    flower.now+=(flower.goal-flower.now)*(calm.matches?1:1-Math.exp(-dt*1.500));
+    flower.now+=(flower.goal-flower.now)*(calm.matches?1:1-Math.exp(-dt*flower.rate));
     flower.spin+=(calm.matches?0:.11*dt)+flower.drag;flower.drag*=.94;
     const s=Math.round(cv.clientWidth*Math.min(devicePixelRatio||1,2));if(cv.width!==s)cv.width=cv.height=s;
     paintGL(t)};

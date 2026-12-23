@@ -10,7 +10,7 @@
 <title>Адвент-календарь</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/TenorSans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=650bbe1872">
+<link rel="stylesheet" href="styles.css?v=c3e7ddf989">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -22,6 +22,7 @@
 </defs></svg>
 
 <main id="app">
+  <div id="glow" aria-hidden="true"></div>
   <canvas id="flower" aria-hidden="true"></canvas>
   <section id="cal" class="screen off" inert>
     <header><h1 id="count"></h1><p id="lead" role="status"></p><div id="slots" role="img"></div></header>
@@ -29,8 +30,9 @@
   </section>
   <section id="intro" class="screen"><h1 id="hello"></h1><p id="greeting"></p><button class="go" id="start" disabled>Открываем…</button></section>
   <section id="box" class="screen" hidden><div id="room"></div><div id="riddle"></div></section>
+  <section id="finale" class="screen" hidden inert><div id="wish" role="img"></div><h1 id="bye" tabindex="-1"></h1><p id="thanks"></p><button class="go" data-gifts>Вернуться к подаркам</button></section>
   <canvas id="petals" aria-hidden="true"></canvas>
 </main>
-<script type="module" src="app.js?v=650bbe1872"></script>
+<script type="module" src="app.js?v=c3e7ddf989"></script>
 </body>
 </html>

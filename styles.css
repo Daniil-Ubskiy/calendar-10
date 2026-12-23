@@ -171,3 +171,20 @@ a.go{text-align:center;text-decoration:none}
 .memory{margin:22px 0 0;padding:20px 24px;flex:none;background:#fffaf6b0;border-radius:26px;font:400 19px/1.45 var(--title);overflow-wrap:anywhere;white-space:pre-line}
 .letter p+p{margin-top:.8em}
 .pick button{padding:10px 18px}
+
+/* ───────── Финал: цветок раскрывается целиком ───────── */
+#glow{position:absolute;left:50%;top:29%;width:150%;aspect-ratio:1;margin-left:-75%;translate:0 -50%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,#fffdf8 0%,#fff3e2cc 34%,#ffd9c955 64%,#ffd9c900 100%);opacity:0;transform:scale(.3);transition:opacity 1.2s,transform 1.2s var(--ease)}
+#app.bloomed #glow{opacity:1;transform:none;transition:opacity 4s .9s,transform 5s .9s var(--ease)}
+#box.away{opacity:0;transition:opacity .9s}
+#finale{display:flex;flex-direction:column;justify-content:flex-end;gap:14px;text-align:center;padding:0 28px calc(max(30px,4vh) + env(safe-area-inset-bottom));transition:opacity .6s}
+#finale h1{font-size:clamp(34px,9.8vw,44px)}#finale h1:focus{outline:0}
+#finale p{color:var(--soft);font-size:18px;max-width:19em;margin:0 auto 8px}
+#finale>*{opacity:0;transform:translateY(26px);transition:opacity 1.3s,transform 1.5s var(--ease)}
+#finale.on>*{opacity:1;transform:none}
+#finale.on>:nth-child(2){transition-delay:1.5s}#finale.on>:nth-child(3){transition-delay:1.9s}#finale.on>:nth-child(4){transition-delay:2.6s}
+#finale.out{opacity:0}
+#wish{display:flex;justify-content:center;gap:4px;font:400 clamp(21px,6.4vw,27px)/1 var(--title);color:var(--accent);margin-bottom:4px}
+#wish i{font-style:normal;opacity:0;transform:translateY(-34px) rotate(-14deg);transition:opacity .9s calc(var(--k)*.12s),transform 1.3s calc(var(--k)*.12s) var(--ease)}
+#wish i.gap{margin-left:.55em}
+#finale.on #wish i{opacity:1;transform:none}
