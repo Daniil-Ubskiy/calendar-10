@@ -35,7 +35,8 @@ export function check(riddle, input) {
   return matches(input, riddle.answers, riddle);
 }
 
-export const SKIP_AFTER = 3;
+// Первая ошибка без подсказки, со второй подсказки по одной, с третьей можно открыть и так.
+export const HINT_AFTER = 2, SKIP_AFTER = 3;
 
 // opened: сколько ячеек пройдено. Порядок ячеек после отправки ссылки не меняем.
 export class Quest {
@@ -51,7 +52,7 @@ export class Quest {
   get letters() { return this.cells.slice(0, this.opened).map((c) => c.letter).filter(Boolean); }
   help(i) {
     const m = this.misses[this.cells[i].id] ?? 0;
-    return { misses: m, hints: (this.cells[i].riddle.hints ?? []).slice(0, m), canSkip: m >= SKIP_AFTER };
+    return { misses: m, hints: (this.cells[i].riddle.hints ?? []).slice(0, Math.max(0, m - HINT_AFTER + 1)), canSkip: m >= SKIP_AFTER };
   }
   answer(i, input) {
     if (this.status(i) !== 'next') return false;

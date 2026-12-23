@@ -1,7 +1,7 @@
-import { Quest, SKIP_AFTER } from './engine.js?v=f478cdc1ca';
-import { Vault, readLink } from './vault.js?v=f478cdc1ca';
-import { svg, wave, playIco, relief } from './art.js?v=f478cdc1ca';
-import { flower, cv, shot, calm, rain, settle } from './flower.js?v=f478cdc1ca';
+import { Quest, SKIP_AFTER } from './engine.js?v=2d46e395e0';
+import { Vault, readLink } from './vault.js?v=2d46e395e0';
+import { svg, wave, playIco, relief } from './art.js?v=2d46e395e0';
+import { flower, cv, shot, calm, rain, settle } from './flower.js?v=2d46e395e0';
 
 const $ = (i) => document.getElementById(i);
 const STORE = 'quest-v1';
@@ -199,7 +199,7 @@ function drawRiddle(i) {
 function drawTip() {
   const { misses, hints } = quest.help(cur);
   $('tip').innerHTML = `<p id="hint"></p>${misses >= SKIP_AFTER ? '<button class="quiet" data-skip>Открыть всё равно</button>' : ''}`;
-  $('hint').textContent = (misses === 1 ? 'Почти. ' : '') + (hints.at(-1) ?? '');
+  $('hint').textContent = hints.at(-1) ?? 'Пока не то. Попробуй ещё раз.';
 }
 
 async function openCell(i) {
