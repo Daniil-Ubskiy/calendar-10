@@ -1,7 +1,7 @@
-import { Quest, SKIP_AFTER } from './engine.js?v=b7c2b2f4e7';
-import { Vault, readLink } from './vault.js?v=b7c2b2f4e7';
-import { svg, wave, playIco, relief } from './art.js?v=b7c2b2f4e7';
-import { flower, cv, shot, calm, rain, settle } from './flower.js?v=b7c2b2f4e7';
+import { Quest, SKIP_AFTER } from './engine.js?v=f478cdc1ca';
+import { Vault, readLink } from './vault.js?v=f478cdc1ca';
+import { svg, wave, playIco, relief } from './art.js?v=f478cdc1ca';
+import { flower, cv, shot, calm, rain, settle } from './flower.js?v=f478cdc1ca';
 
 const $ = (i) => document.getElementById(i);
 const STORE = 'quest-v1';
@@ -32,7 +32,8 @@ let pending = [];
 const slot = (asset, kind, alt = '') => `<div class="m" data-m="${pending.push([asset, kind, alt]) - 1}"></div>`;
 const reel = (photos, alt) => `<div class="reel" role="group" aria-label="Фотографии, можно листать">${photos.map((p, i) => slot(p.image, 'image', `${alt}, фото ${i + 1}`)).join('')}</div><div class="dots" aria-hidden="true">${photos.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>`;
 const rowsOf = (items, cls = '') => `<div class="paper rows ${cls}">${items.join('')}</div>`;
-const playRow = (asset, label, i = 0) => `<button data-play="${pending.push([asset, 'audio']) - 1}" disabled>${playIco}<span>${esc(label)}</span>${wave(i * 2)}</button>`;
+const name = (label, by) => `<span>${esc(label)}${by ? `<small>${esc(by)}</small>` : ''}</span>`;
+const playRow = (asset, label, i = 0, by = '') => `<button data-play="${pending.push([asset, 'audio']) - 1}" disabled>${playIco}${name(label, by)}${wave(i * 2)}</button>`;
 
 function mount(root) {
   root.querySelectorAll('[data-m]').forEach((box) => {
@@ -54,6 +55,7 @@ function mount(root) {
     go();
   });
   root.querySelectorAll('.reel').forEach(autoplay);
+  let queue = Promise.resolve(); // песни большие, поэтому грузятся по очереди сверху вниз
   root.querySelectorAll('[data-play]').forEach((b) => {
     const [asset] = pending[b.dataset.play];
     const go = () => vault.url(asset).then((src) => {
@@ -61,7 +63,7 @@ function mount(root) {
       b.player.onended = b.player.onpause = () => b.classList.remove('play');
       b.player.onplay = () => b.classList.add('play');
     }, () => { b.retry = go; }).finally(() => { b.disabled = false; });
-    go();
+    queue = queue.then(go);
   });
   root.querySelectorAll('[data-pdf]').forEach(async (b) => {
     // Файл готовим заранее: айфон разрешает «Поделиться» только сразу после нажатия.
@@ -109,7 +111,7 @@ const gifts = {
     + (g.pdf ? `<button class="quiet act" data-pdf="${pending.push([g.pdf, 'pdf']) - 1}" hidden>Сохранить PDF</button>` : ''),
   voices: (g) => rowsOf(g.items.map((v, i) => playRow(v.audio, v.from, i))),
   offline: (g) => `<div class="paper code">${esc(g.codeword)}</div>`,
-  playlist: (g) => rowsOf(g.items.map((t) => (t.audio ? playRow(t.audio, t.title) : web(t.url) ? `<a href="${web(t.url)}" target="_blank" rel="noopener noreferrer">${playIco}<span>${esc(t.title)}</span></a>` : `<div>${svg('vinyl')}<span>${esc(t.title)}</span></div>`))),
+  playlist: (g) => rowsOf(g.items.map((t) => (t.audio ? playRow(t.audio, t.title, 0, t.by) : web(t.url) ? `<a href="${web(t.url)}" target="_blank" rel="noopener noreferrer">${playIco}${name(t.title, t.by)}</a>` : `<div>${svg('vinyl')}${name(t.title, t.by)}</div>`)), 'songs'),
   coupons: (g) => rowsOf(g.items.map((c) => `<div>${svg('coupons')}<span>${esc(c)}</span></div>`)),
   photo: (g) => `<div class="shot">${g.photos ? reel(g.photos, g.caption) : slot(g.image, 'image', g.caption)}${esc(g.caption)}</div>`,
   video: (g) => `<div class="film">${slot(g.video, 'video')}</div>`,
