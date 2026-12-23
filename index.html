@@ -6,9 +6,31 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fffaf6">
 <title>Адвент-календарь</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=36183bb77d">
+<link rel="preload" href="fonts/TenorSans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=650bbe1872">
 </head>
-<body><div id="app"></div><script type="module" src="app.js?v=36183bb77d"></script></body>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdfb"/><stop offset="1" stop-color="#ffe6d9"/></linearGradient>
+<linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd9c0"/><stop offset="1" stop-color="#f5a98b"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8bdb9"/><stop offset="1" stop-color="#dd7f86"/></linearGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d6707b"/><stop offset="1" stop-color="#a94355"/></linearGradient>
+<linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe2a8"/><stop offset="1" stop-color="#e3a35f"/></linearGradient>
+</defs></svg>
+
+<main id="app">
+  <canvas id="flower" aria-hidden="true"></canvas>
+  <section id="cal" class="screen off" inert>
+    <header><h1 id="count"></h1><p id="lead" role="status"></p><div id="slots" role="img"></div></header>
+    <div id="grid"></div>
+  </section>
+  <section id="intro" class="screen"><h1 id="hello"></h1><p id="greeting"></p><button class="go" id="start" disabled>Открываем…</button></section>
+  <section id="box" class="screen" hidden><div id="room"></div><div id="riddle"></div></section>
+  <canvas id="petals" aria-hidden="true"></canvas>
+</main>
+<script type="module" src="app.js?v=650bbe1872"></script>
+</body>
 </html>
