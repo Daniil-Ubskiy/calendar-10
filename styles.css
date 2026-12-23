@@ -1,0 +1,9 @@
+/* Временные стили только для проверки логики. Их заменит одобренный дизайн. */
+*{box-sizing:border-box}body{margin:0;font:18px/1.45 system-ui;color:#333;background:#fff}
+.screen{max-width:480px;margin:auto;padding:24px 20px 48px}h1:focus{outline:none}
+.button,.window,.slot,.letter-tile,.back{font:inherit;min-height:44px;border:1px solid #999;border-radius:8px;background:#fff;color:inherit;padding:8px 14px}
+a.button{display:inline-block}.option{display:block;width:100%;margin:8px 0}input,textarea{font:inherit;width:100%;padding:12px;margin:0 0 12px}
+.windows{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.window{width:100%;min-height:88px}.window span{display:block}
+.window-locked,.letter-tile:disabled{opacity:.4}.window-next{border-width:3px}.slot-word,.tiles,.letters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.slot,.letter-tile{width:44px;height:44px;padding:0;display:inline-grid;place-items:center}.media img,.media video,.media audio{width:100%}
+.code,.codeword{font-size:24px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
