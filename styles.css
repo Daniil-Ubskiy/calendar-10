@@ -122,7 +122,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 .hero svg{height:100%}
 .paper{background:var(--milk);border-radius:26px;padding:24px;margin-top:22px;box-shadow:0 24px 40px -26px #a04c4c99}
 .letter{font:400 20px/1.5 var(--title)}
-.cert{position:relative;padding:0;overflow:visible;-webkit-mask:radial-gradient(circle 13px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 62%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 62%,#0000 98%,#000) right/51% 100% no-repeat}
+.cert{position:relative;padding:0;overflow:visible;-webkit-mask:radial-gradient(circle 13px at 0 124px,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 124px,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 124px,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 124px,#0000 98%,#000) right/51% 100% no-repeat}
 .cert div{height:124px;padding:22px 24px;border-bottom:2px dashed #eebfb5}
 .cert div+div{height:76px;border:0;padding:0 14px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cert strong{display:block;font:400 27px/1.15 var(--title)}
@@ -190,3 +190,4 @@ a.go{text-align:center;text-decoration:none}
 #finale.on #wish i{opacity:1;transform:none}
 #riddle h2.long{font-size:26px;line-height:1.18;text-wrap:pretty}
 .cert span small{display:block;margin-top:5px}
+.copy{flex:none}.cert.long code{font-size:16px;line-height:1.35;letter-spacing:0}
