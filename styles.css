@@ -188,3 +188,4 @@ a.go{text-align:center;text-decoration:none}
 #wish i{font-style:normal;opacity:0;transform:translateY(-34px) rotate(-14deg);transition:opacity .9s calc(var(--k)*.12s),transform 1.3s calc(var(--k)*.12s) var(--ease)}
 #wish i.gap{margin-left:.55em}
 #finale.on #wish i{opacity:1;transform:none}
+#riddle h2.long{font-size:26px;line-height:1.18;text-wrap:pretty}

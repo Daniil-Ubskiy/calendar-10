@@ -1,7 +1,7 @@
-import { Quest, SKIP_AFTER } from './engine.js?v=c3e7ddf989';
-import { Vault, readLink } from './vault.js?v=c3e7ddf989';
-import { svg, wave, playIco, relief } from './art.js?v=c3e7ddf989';
-import { flower, cv, shot, calm, rain, settle } from './flower.js?v=c3e7ddf989';
+import { Quest, SKIP_AFTER } from './engine.js?v=44d78e6180';
+import { Vault, readLink } from './vault.js?v=44d78e6180';
+import { svg, wave, playIco, relief } from './art.js?v=44d78e6180';
+import { flower, cv, shot, calm, rain, settle } from './flower.js?v=44d78e6180';
 
 const $ = (i) => document.getElementById(i);
 const STORE = 'quest-v1';
@@ -9,7 +9,7 @@ const STORE = 'quest-v1';
 const LOOK = {
   letter: ['w4', '#ffe0cf', 'letter'], afisha: ['', '#fbd2cc', 'ticket'], voices: ['', '#fff0e4', 'voice'],
   candy: ['w4', '#ffd5bd', 'candy'], massage: ['w3', '#f9c8c2', 'spa'], playlist: ['w3', '#ffe6d6', 'vinyl'],
-  apple: ['w4', '#ffecc9', 'apple'], coupons: ['', '#fbd2cc', 'coupons'], photo: ['w6', '#ffdfcf', 'photo'], video: ['w6', '#f7bfbb', 'film'],
+  apple: ['w4', '#ffecc9', 'apple'], cake: ['', '#fbd2cc', 'cake'], photo: ['w6', '#ffdfcf', 'photo'], video: ['w6', '#f7bfbb', 'film'],
 };
 let vault, data, quest, link, wins = [];
 let ending = false; // показан финальный экран с цветком
@@ -162,7 +162,7 @@ function drawRiddle(i) {
   $('riddle').innerHTML = back(i + 1) + (r.sign ? `<div class="sign">${esc(r.sign)}</div>` : '')
     + (r.image ? `<div class="pic${r.whole ? ' tall' : ''}">${slot(r.image, 'image', 'Картинка к загадке')}</div>` : '')
     + (r.audio ? rowsOf([playRow(r.audio, 'Послушай')], 'one') : '')
-    + `<h2 tabindex="-1">${esc(r.text)}</h2>${input}<div id="tip" role="status"></div><canvas class="bloom" aria-hidden="true"></canvas>`;
+    + `<h2 tabindex="-1"${r.text.length > 70 ? ' class="long"' : ''}>${esc(r.text)}</h2>${input}<div id="tip" role="status"></div><canvas class="bloom" aria-hidden="true"></canvas>`;
   const bl = $('riddle').querySelector('.bloom');
   bl.width = bl.height = shot.width || 1;
   if (shot.width) bl.getContext('2d').drawImage(shot, 0, 0);
@@ -239,7 +239,7 @@ async function win() {
   save(); preload(); drawMemory();
   busy = true; hush(); document.activeElement?.blur(); $('riddle').inert = true;
   await wait(180);
-  $('box').classList.add('won'); rain(cur === data.cells.length - 1 ? 46 : 14);
+  $('room').scrollTop = 0; $('box').classList.add('won'); rain(cur === data.cells.length - 1 ? 46 : 14);
   await wait(1500);
   $('room').inert = false; $('room').querySelector('h2').focus({ preventScroll: true }); busy = false;
 }

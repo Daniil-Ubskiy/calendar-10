@@ -16,13 +16,15 @@ export function distance(a, b) {
 }
 
 // Одна опечатка прощается только в словах от 5 букв и никогда в ответах с цифрами.
-export function matches(input, answers) {
+// exact: опечатки не прощаем. stems: достаточно, чтобы в ответе было слово с таким началом.
+export function matches(input, answers, { exact = false, stems = [] } = {}) {
   const given = normalize(input).replaceAll(' ', '');
   if (!given) return false;
+  if (normalize(input).split(' ').some((w) => stems.some((x) => w.startsWith(x)))) return true;
   return answers.some((a) => {
     const want = normalize(a).replaceAll(' ', '');
     if (given === want) return true;
-    return want.length >= 5 && !/\p{N}/u.test(want) && distance(given, want) <= 1;
+    return !exact && want.length >= 5 && !/\p{N}/u.test(want) && distance(given, want) <= 1;
   });
 }
 
@@ -30,7 +32,7 @@ export function check(riddle, input) {
   if (riddle.type === 'free') return normalize(input).length > 0;
   if (riddle.type === 'choice') return input === riddle.answer;
   if (riddle.type === 'letters') return normalize(input).replaceAll(' ', '') === normalize(riddle.answer).replaceAll(' ', '');
-  return matches(input, riddle.answers);
+  return matches(input, riddle.answers, riddle);
 }
 
 export const SKIP_AFTER = 3;
